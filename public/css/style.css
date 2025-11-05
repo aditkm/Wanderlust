@@ -115,3 +115,7 @@ body{
 .container{
   flex: 1;
 }
+.show-card{
+  padding-left: 0;
+  padding-right: 0;
+}
