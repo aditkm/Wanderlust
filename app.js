@@ -5,6 +5,9 @@ const Listing = require("./models/listing.js");
 const methodOverride = require("method-override");
 const ejsMate = require("ejs-mate"); 
 const path = require("path");
+const ExpressError = require("./utils/ExpressError.js");
+// const {listingSchema} = require("./schemas.js");
+const Review = require("./models/review.js");
 
 
 app.use(express.urlencoded({ extended: true }));
@@ -73,26 +76,32 @@ app.put("/listings/:id", async (req,res) =>{
 });
 
 //DeleteRoute
-app.delete("/listing/:id", async (req, res) =>{
+app.delete("/listings/:id", async (req, res) =>{
     let {id} = req.params;
     let deleteListing = await Listing.findByIdAndDelete(id);
     console.log(deleteListing);
     res.redirect("/listings")
 })
-// app.get("/testListing",async (req, res)=>{
-//     let sampleListing = new Listing({
-//         title: "My new villa",
-//         description: "By the beach",
-//         price: 1200,
-//         location: "calagute, goa",
-//         country: "India"
-//     })
-//     await sampleListing.save();
-//     console.log("Sample listing was saved");
-//     res.send("Sample listing was saved!");
-// })
 
-//  console.log("sample was saved");
+//Reviews Route (Post)
+app.post("/listings/:id/reviews", async (req, res) => {
+   let listing = await Listing.findById(req.params.id)
+   let newReview = new Review(req.body.review);
+   listing.reviews.push(newReview);
+   await newReview.save();
+   await listing.save();
+    res.redirect(`/listings/${listing._id}`);
+});
+     
+
+app.use((req, res, next) => {
+    next(new ExpressError("Page Not Found", 404));
+});
+app.use((err, req, res, next) => {
+    let {statusCode, message} = err;
+    res.render("error.ejs",{statusCode, message});
+    //res.status(statusCode).send(message);
+})
 app.listen(8080, () => {
     console.log("server is listening to the port")
 });
